@@ -24,9 +24,9 @@ pstack のスキルを、授業の中で次の3回だけ使います。毎ステ
 
 講師が教室の前に済ませます。
 
-1. Claude Code に pstack を入れます。コマンドは次の2つです。
+1. 講師が、教室の前に Claude Code へ pstack を入れておきます。参加者のプロンプトには書きません。入れるコマンドは次です。
 
-```text
+```bash
 /plugin marketplace add cursor/plugins
 /plugin install pstack@cursor-plugins
 ```
