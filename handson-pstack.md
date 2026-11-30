@@ -1,6 +1,6 @@
 # pstackで進める初心者向けハンズオン手順
 
-[`handson.md`](./handson.md) と同じ授業を、Cursor の pstack で進めるときの台本です。参加者が貼るプロンプトは、各 STEP に全文があります。
+[`handson.md`](./handson.md) と同じ授業を、Claude Code に入れた pstack で進めるときの台本です。参加者が貼るプロンプトは、各 STEP に全文があります。先頭のコマンドは、Claude Code での呼び方です。
 
 この手順の完成は、照会画面の先に 3D 車両ビューがある状態です。シエンタのサンプル車両001を照会すると、車のモデルが出て、座席が赤く光り、その下に「注目部位：乗車装置（シートベルト）（未改修）」と出ます。
 
@@ -10,53 +10,60 @@ pstack のスキルを、授業の中で次の3回だけ使います。毎ステ
 
 | スキル | 貼る場所 | 参加者が見ること |
 |---|---|---|
-| `/reframe` | STEP 3 のプロンプトA | 自分の説明が、PRD の業務用語で書き直される |
-| `/unslop` | STEP 4 のプロンプトB | 用語集と ADR の文章が短く読みやすくなる |
-| `/interrogate` | STEP 11 | 複数のモデルがアプリを実行し、再現できた不具合だけが残る |
+| `/pstack:reframe` | STEP 3 のプロンプトA | 自分の説明が、PRD の業務用語で書き直される |
+| `/pstack:unslop` | STEP 4 のプロンプトB | 用語集と ADR の文章が短く読みやすくなる |
+| `/pstack:interrogate` | STEP 11 | 複数の担当がアプリを実行し、再現できた不具合だけが残る |
 
-`/reframe` は、呼び方を決める前に使います。PRD がすでに名前を持っているので、実装のあとには使いません。
+`/pstack:reframe` は、呼び方を決める前に使います。PRD がすでに名前を持っているので、実装のあとには使いません。
 
-`/unslop` は、人が読み返す文章に使います。画面に出る判定文には使いません。判定文を言い換えると、あとの E2E テストの期待値がずれます。
+`/pstack:unslop` は、人が読み返す文章に使います。画面に出る判定文には使いません。判定文を言い換えると、あとの E2E テストの期待値がずれます。
 
-`/interrogate` は、アプリと 3D 車両ビューができ、E2E テストを1回実行したあとに使います。計画書やモックには使いません。実行できない指摘は、このスキルでは残りません。
+`/pstack:interrogate` は、アプリと 3D 車両ビューができ、E2E テストを1回実行したあとに使います。計画書やモックには使いません。実行できない指摘は、このスキルでは残りません。
 
 ## 始める前に
 
 講師が教室の前に済ませます。
 
-1. Cursor に pstack を入れます。入れるコマンドは `/add-plugin pstack` です。
-2. モデルの割り当ては既定のままにします。`/setup-pstack` は教室ではやりません。
-3. Claude on the web ではこの手順を使いません。`/poteto-mode` が使うサブエージェントと、モードを付けたままにする操作が、そこでは動きません。
-4. リポジトリの中身は `handson.md` の「事前に用意するリポジトリ」と同じにします。アプリのコードは入れません。参加者が STEP 7 で作ります。
+1. Claude Code に pstack を入れます。コマンドは次の2つです。
+
+```text
+/plugin marketplace add cursor/plugins
+/plugin install pstack@cursor-plugins
+```
+
+2. モデルの割り当ては既定のままにします。`/pstack:setup-pstack` は教室ではやりません。
+3. リポジトリの中身は `handson.md` の「事前に用意するリポジトリ」と同じにします。アプリのコードは入れません。参加者が STEP 7 で作ります。
+4. 質問は `AskUserQuestion` の選択肢として出ることを、講師の Claude Code で一度見ます。`claude -p` のようにプロンプトを1回渡して終わる起動では、この質問UIは出ません。当日は対話の Claude Code を使います。
 
 参加者には、最初に次だけ見せます。
 
-- `/` メニューで `/poteto-mode` を選び、Mac は Option+Enter、Windows は Alt+Enter で送ります。モードが付いたままになります。Enter だけだと、その1回でモードが外れます。外れても、このファイルのプロンプトは先頭にコマンドがあるので、そのまま貼れます。
-- Claude Code に pstack を入れている人は、コマンドの前に `pstack:` を付けます。例は `/pstack:poteto-mode`、`/pstack:reframe`、`/pstack:unslop`、`/pstack:interrogate` です。
-- プロンプト先頭の `new task` と `don't change any code yet` は消しません。pstack が「前の作業の続き」と「ファイルを書かない作業」を区別するための語です。
+- プロンプトは、このファイルからそのまま貼ります。先頭は `/pstack:poteto-mode`、`/pstack:reframe`、`/pstack:unslop`、`/pstack:interrogate` のいずれかです。Claude Code はプラグインのコマンドに `pstack:` を付けます。この接頭辞は消しません。
+- プロンプトの中の `new task` と `don't change any code yet` も消しません。pstack が「前の作業の続き」と「ファイルを書かない作業」を区別するための語です。
+- 続きの依頼も、先頭にコマンドがあるブロックを貼ります。Claude Code は、前のメッセージに付けたスキルを次のメッセージへ自動では残しません。
 
 エージェントが別案の実装やプルリクエストを始めたら、参加者が次を貼ります。
 
 ```text
+/pstack:poteto-mode
 止めてください。この授業では、並列の別実装とプルリクエストを使いません。今のチャットで、指定したファイルだけを続けてください。
 ```
 
 ## 時間
 
-`handson.md` の60分の配分を、そのまま使います。分の値は計測していません。`/reframe` のリンク確認と `/interrogate` の再実行は、この配分の外で待ちが伸びます。伸びても、STEP 7 の実装時間は前に詰めません。溢れたら、このファイルの末尾の順で落とします。
+`handson.md` の60分の配分を、そのまま使います。分の値は計測していません。`/pstack:reframe` のリンク確認と `/pstack:interrogate` の再実行は、この配分の外で待ちが伸びます。伸びても、STEP 7 の実装時間は前に詰めません。溢れたら、このファイルの末尾の順で落とします。
 
 | 時間 | 内容 |
 |---|---|
 | 0～5分 | STEP 1. オープニング |
 | 5～12分 | STEP 2. PRDを読んで質問に答える |
-| 12～14分 | STEP 3. `/reframe` のあと用語集を書く |
-| 14～17分 | STEP 4. ADRを書き、`/unslop` で文章を整える |
+| 12～14分 | STEP 3. `/pstack:reframe` のあと用語集を書く |
+| 14～17分 | STEP 4. ADRを書き、`/pstack:unslop` で文章を整える |
 | 17～20分 | STEP 5. 画面モック |
 | 20～23分 | STEP 6. 実装計画 |
 | 23～41分 | STEP 7. 照会機能のあと、3D車両ビュー |
 | 41～45分 | STEP 8. 人間が3Dまで操作する |
 | 45～55分 | STEP 9 と STEP 10. E2Eの観点と Playwright |
-| 55～60分 | STEP 11. `/interrogate` と、STEP 12. 振り返り |
+| 55～60分 | STEP 11. `/pstack:interrogate` と、STEP 12. 振り返り |
 
 ## STEP 1. オープニング
 
@@ -81,12 +88,11 @@ pstack のスキルを、授業の中で次の3回だけ使います。毎ステ
 ### 参加者が貼るプロンプト
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 PRD.md と data/vehicles.json を読んでください。
 
 このアプリの目的と、必要な機能を短く説明してください。
-そのあと、PRD に答えがない製品上の選択だけを、質問ツールで聞いてください。
-Cursor では AskQuestion、Claude Code では AskUserQuestion を使ってください。
+そのあと、PRD に答えがない製品上の選択だけを、AskUserQuestion で聞いてください。
 
 質問は最大5つです。次は質問しないでください。
 - PRD にすでに書いてあること
@@ -110,7 +116,8 @@ Cursor では AskQuestion、Claude Code では AskUserQuestion を使ってく�
 ### 質問が出ないとき
 
 ```text
-製品上の未決だけを、質問ツールで聞いてください。
+/pstack:poteto-mode
+製品上の未決だけを、AskUserQuestion で聞いてください。
 確定事項は、私の回答のあとに書いてください。
 推測で確定事項を埋めないでください。
 ```
@@ -125,14 +132,14 @@ Cursor では AskQuestion、Claude Code では AskUserQuestion を使ってく�
 
 ここはプロンプトが2つです。A の返信を見てから B を貼ります。
 
-`/reframe` はファイルを書きません。専門用語と、書き直した説明をチャットに出します。用語集ファイルは B で作ります。用語の意味は PRD が正です。`/reframe` が隣の分野から持ってきた語は、チャットの説明に残し、用語集には書きません。
+`/pstack:reframe` はファイルを書きません。専門用語と、書き直した説明をチャットに出します。用語集ファイルは B で作ります。用語の意味は PRD が正です。`/pstack:reframe` が隣の分野から持ってきた語は、チャットの説明に残し、用語集には書きません。
 
 A を送る前に、かぎ括弧の中の文章を、参加者自身の言葉に2文以上直します。例文のまま送ると、用語の授業になりません。
 
 ### プロンプトA. 自分の説明を専門用語で書き直させる
 
 ```text
-/reframe
+/pstack:reframe
 ファイルは変更しないでください。コードも書かないでください。
 材料は、下の私の説明と、PRD.md と、data/vehicles.json です。
 用語の意味は PRD に合わせてください。
@@ -160,11 +167,11 @@ VIN という呼び方が、このアプリの「車台番号」とどう違う�
 ### プロンプトB. 用語集をファイルにする
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 PRD.md を正として、業務用語を docs/glossary.md に書いてください。
 
 載せる語は、PRD に出るものだけです。
-直前の /reframe がチャットに出した語のうち、PRD に無い語は書かないでください。
+直前の /pstack:reframe がチャットに出した語のうち、PRD に無い語は書かないでください。
 各用語は、PRD での意味が1つに分かる文にしてください。
 
 少なくとも次を含めてください。
@@ -186,14 +193,14 @@ PRD.md は変更しないでください。
 
 14～17分
 
-プロンプトが2つです。A で ADR を作り、B の `/unslop` で用語集と ADR の文章だけを整えます。
+プロンプトが2つです。A で ADR を作り、B の `/pstack:unslop` で用語集と ADR の文章だけを整えます。
 
 技術構成は PRD 11章で採用済みです。Vite、React、TypeScript、three.js、Playwright、単一パッケージ、サーバー無し、です。A では、その決定と理由を記録します。候補を比べて選び直しません。3D のモデルと表示は PRD 5.8 と 5.9 で決定済みです。
 
 ### プロンプトA. ADRを書く
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 PRD.md と docs/glossary.md を読んでください。
 
 技術構成は PRD の11章で決定済みです。
@@ -226,7 +233,7 @@ ADR の「決定」が PRD 11章と同じ技術名です。Vanilla JavaScript �
 ### プロンプトB. 用語集とADRの文章を整える
 
 ```text
-/unslop
+/pstack:unslop
 docs/glossary.md と docs/adr/ADR-001.md の文章を直してください。
 意味、用語、決定した技術は変えないでください。
 
@@ -261,7 +268,7 @@ PRD 7章で、画面の並びは決まっています。このモックは、そ
 ### 参加者が貼るプロンプト
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 PRD.md の画面要件どおりに、画面モックを mock/index.html として1枚だけ作ってください。
 
 別案、切り替えスイッチ、別ディレクトリは作らないでください。
@@ -317,7 +324,7 @@ PRD に無いボタンや項目は足さないでください。
 ### 参加者が貼るプロンプト
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 don't change any code yet。
 PRD.md、docs/glossary.md、docs/adr/ADR-001.md、mock/index.html を読んでください。
 
@@ -349,6 +356,7 @@ PRD に無い機能は、計画に入れないでください。
 コードを書き始めたら、次を貼ります。
 
 ```text
+/pstack:poteto-mode
 いったん実装を止めてください。
 変更したファイルを一覧にし、実装計画だけをこのチャットに書いて止まってください。
 ```
@@ -361,12 +369,12 @@ PRD に無い機能は、計画に入れないでください。
 
 プロンプトが2つです。A で照会までを動かし、見えた文言を確認してから B を貼ります。B が、このハンズオンの 3D です。A の確認が終わったら、B を必ず貼ります。
 
-35分の時点で A が終わっていなければ、A を優先し、B は講師の完成済みチェックポイントに切り替えます。B を飛ばしたまま STEP 11 には進みません。`/interrogate` は、3D が画面にある状態を対象にします。
+35分の時点で A が終わっていなければ、A を優先し、B は講師の完成済みチェックポイントに切り替えます。B を飛ばしたまま STEP 11 には進みません。`/pstack:interrogate` は、3D が画面にある状態を対象にします。
 
 ### プロンプトA. 文字の照会まで作る
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 計画に問題ありません。
 PRD.md、docs/glossary.md、docs/adr/ADR-001.md に従って、照会できる1画面を実装してください。
 
@@ -418,7 +426,7 @@ JSON の NOT_REPAIRED は「未改修」、REPAIRED は「改修済み」と表�
 ### プロンプトB. 3D車両ビューを作る
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 照会の文字表示はできたので、PRD 5.8 と 5.9 の3D車両ビューを、今のアプリに追加してください。
 照会の判定文言と、入力チェックは変えないでください。
 技術は PRD 11章の three.js のままです。別の3Dライブラリにはしないでください。
@@ -487,6 +495,7 @@ RAV4風モデルを出しているときは、取得元のリポジトリ名を�
 モデルの枠だけで、車が出ないとき。
 
 ```text
+/pstack:poteto-mode
 3D車両ビューにモデルが出ていません。
 public/models/car-concept.glb を読めているか、ブラウザの読み込みエラーを確認してください。
 照会結果の文字は残したまま、モデルが表示されるまで直してください。
@@ -496,6 +505,7 @@ public/models/car-concept.glb を読めているか、ブラウザの読み込�
 車は出るが、座席が光らないとき。
 
 ```text
+/pstack:poteto-mode
 モデルは出ています。座席の強調がありません。
 partKey が seatbelt のとき、Car Concept の InteriorSeats で始まるパーツを赤く光らせてください。
 それ以外の車体は半透明にしてください。
@@ -506,6 +516,7 @@ partKey が seatbelt のとき、Car Concept の InteriorSeats で始まるパ�
 Khronos のロゴが残っているとき。
 
 ```text
+/pstack:poteto-mode
 PRD 5.8 のとおり、InteriorSteeringEmblem と License Plate を非表示にしてください。
 Tireside のテクスチャを外し、無地の黒にしてください。
 照会結果の文字は変えないでください。
@@ -514,6 +525,7 @@ Tireside のテクスチャを外し、無地の黒にしてください。
 文字の照会結果が消えたとき。
 
 ```text
+/pstack:poteto-mode
 3Dを直すときに、判定結果の文字が消えました。
 PRD 5.5 の4種類の文言を戻してください。
 3Dが出せないときも、文字の照会結果は残してください。
@@ -553,7 +565,7 @@ RAV4 風モデルを README のコマンドで取得した人は、同じ操作�
 ### 参加者が貼るプロンプト
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 don't change any code yet。
 PRD.md の9章にある12件を基準に、E2Eテストの観点、操作、期待結果をこのチャットの表にしてください。
 テストコードは書かないでください。
@@ -591,7 +603,7 @@ PRD に無い観点は、表に足さないでください。
 ### 参加者が貼るプロンプト
 
 ```text
-/poteto-mode new task。
+/pstack:poteto-mode new task。
 STEP 9 の表で問題ありません。
 PRD.md の9章の12件を下回らないテストにしてください。
 
@@ -612,6 +624,7 @@ PRD に無い機能は足さないでください。
 失敗が残り、原因の説明が無いとき。
 
 ```text
+/pstack:poteto-mode
 失敗したE2Eテストについて、PRD、アプリの実装、テストコードを確認してください。
 実装の問題か、テストの問題かを切り分け、原因と修正方針を説明してください。
 説明のあと、必要な修正を行い、すべてのE2Eテストを再実行してください。
@@ -625,7 +638,7 @@ Playwright のブラウザ取得で止まったときは、講師が準備した
 
 55分以降の前半
 
-`/interrogate` は、複数のモデルが今の実装を実行し、再現できた不具合だけを残します。指摘は自動では直りません。スタイルや名前の好みは残りません。
+`/pstack:interrogate` は、複数の担当が今の実装を実行し、再現できた不具合だけを残します。指摘は自動では直りません。スタイルや名前の好みは残りません。Claude Code では、Claude 以外のモデルを割り当てた担当は、そのセッションのモデルで動きます。参加者が貼るコマンドは変わりません。
 
 3D 車両ビューが画面に無い状態では貼りません。STEP 7 のプロンプトBが終わってから貼ります。
 
@@ -634,7 +647,7 @@ Playwright のブラウザ取得で止まったときは、講師が準備した
 ### 参加者が貼るプロンプト
 
 ```text
-/interrogate
+/pstack:interrogate
 new task。
 コードもドキュメントも変更しないでください。
 指摘は直さないでください。
@@ -662,8 +675,8 @@ WebGL やモデル読み込みに失敗しても、文字の照会結果は残�
 検証済みの指摘があったときだけ、次を貼ります。
 
 ```text
-/poteto-mode new task。
-直前の /interrogate で、実行結果が付いている指摘だけを直してください。
+/pstack:poteto-mode new task。
+直前の /pstack:interrogate で、実行結果が付いている指摘だけを直してください。
 捨てられた指摘は直さないでください。
 PRD に無い機能は足さないでください。
 修正のあと、E2Eテストをすべて再実行し、成功と失敗の一覧を出してください。
@@ -678,27 +691,27 @@ PRD に無い機能は足さないでください。
 
 残り時間
 
-貼るプロンプトはありません。`/reflect` は使いません。あのコマンドは、スキルファイルを書き換えるためのものです。
+貼るプロンプトはありません。`/pstack:reflect` は使いません。あのコマンドは、スキルファイルを書き換えるためのものです。
 
 講師が、今日の順を口頭で追います。
 
 1. PRD を読み、製品上の未決だけを人間が決めた
-2. `/reframe` で自分の説明を用語に直し、PRD の意味で用語集にした
-3. 採用済みの技術構成を ADR に残し、`/unslop` で文章を整えた
+2. `/pstack:reframe` で自分の説明を用語に直し、PRD の意味で用語集にした
+3. 採用済みの技術構成を ADR に残し、`/pstack:unslop` で文章を整えた
 4. モックと計画を人間が見てから実装した
 5. 文字の照会のあと、3D 車両ビューを足した
 6. 人間が赤の座席と注目部位を見た
 7. E2E を実行した
-8. `/interrogate` が再現できた指摘だけを残した
+8. `/pstack:interrogate` が再現できた指摘だけを残した
 
 締めの一文は、次です。エージェントに任せる作業と、人間が見る作業を分けました。3D が光ったという報告ではなく、自分の画面で座席の色と注目部位の文字を見ました。
 
 ## 時間が足りないとき
 
-上から順に落とします。STEP 7 のプロンプトBより前には、`/interrogate` を持ってきません。
+上から順に落とします。STEP 7 のプロンプトBより前には、`/pstack:interrogate` を持ってきません。
 
-1. `/reframe` のリンク確認を、用語8個が出た時点で打ち切る
-2. `/unslop` の対象を `docs/glossary.md` だけにする
+1. `/pstack:reframe` のリンク確認を、用語8個が出た時点で打ち切る
+2. `/pstack:unslop` の対象を `docs/glossary.md` だけにする
 3. STEP 5 のモックを省略する
 4. STEP 6 の計画確認を、講師が9項目を読み上げるだけにする
 5. STEP 9 のテストを、判定4種類と注目部位の表示の5件にする
@@ -710,14 +723,14 @@ PRD に無い機能は足さないでください。
 
 教室の前に見ます。
 
-- 参加者が Cursor で pstack を開ける
-- `/reframe`、`/unslop`、`/interrogate`、`/poteto-mode` が `/` メニューに出る
+- 参加者が Claude Code で pstack を開ける
+- `/pstack:reframe`、`/pstack:unslop`、`/pstack:interrogate`、`/pstack:poteto-mode` が `/` メニューに出る
 - `PRD.md`、`data/vehicles.json`、`CLAUDE.md`、`public/models/car-concept.glb` がある
 - アプリの `src/` は、まだ無い
 - ブラウザで WebGL が使える
 - Node.js と、Playwright 用のブラウザを入れられる
 - 開発サーバーのポートが空いている
-- 質問ツールが、選択肢として表示される
+- 対話の Claude Code で、質問が選択肢として表示される
 - 3D だけを差し替えられる完成済みの退避がある
 
 教材として見ます。
@@ -732,27 +745,31 @@ PRD に無い機能は足さないでください。
 要件に無い機能を足し始めたとき。
 
 ```text
+/pstack:poteto-mode
 PRD.md に書いてある範囲だけを実装してください。
 このハンズオンに無い機能は追加しないでください。
 ```
 
-`/reframe` の結果を、PRD の本文へ書き始めたとき。
+`/pstack:reframe` の結果を、PRD の本文へ書き始めたとき。
 
 ```text
-/reframe の結果はチャットに残してください。
+/pstack:poteto-mode
+reframe の結果はチャットに残してください。
 PRD.md と docs/glossary.md は、このターンでは変更しないでください。
 ```
 
-`/unslop` が判定文言を言い換えたとき。
+`/pstack:unslop` が判定文言を言い換えたとき。
 
 ```text
+/pstack:poteto-mode
 画面に出る判定文言を、PRD の文字に戻してください。
 直してよいのは、用語集と ADR の説明文だけです。
 ```
 
-`/interrogate` が修正まで始めたとき。
+`/pstack:interrogate` が修正まで始めたとき。
 
 ```text
+/pstack:poteto-mode
 修正は止めてください。
 再現できた指摘と、捨てた指摘を、チャットに出して止まってください。
 ```

@@ -1,6 +1,6 @@
 # Claude Code初心者向けハンズオン 当日の進行フロー
 
-pstack で同じ授業を進めるときは、[handson-pstack.md](./handson-pstack.md) のプロンプトを使ってください。
+Claude Code に pstack を入れて同じ授業を進めるときは、[handson-pstack.md](./handson-pstack.md) のプロンプトを使ってください。
 
 ## 1. ハンズオン概要
 
