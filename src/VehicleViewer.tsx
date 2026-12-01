@@ -292,12 +292,11 @@ export function VehicleViewer({
               注目部位：{focused.component}（{repairStatusLabel[focused.repairStatus]}）
             </p>
           )}
-          {vehicle.recalls.length > 1 &&
-            vehicle.recalls.map((recall, i) => (
-              <button type="button" key={recall.recallNumber} onClick={() => setFocusIndex(i)}>
-                3Dで部位を見る（{recall.recallNumber}）
-              </button>
-            ))}
+          {vehicle.recalls.map((recall, i) => (
+            <button type="button" key={recall.recallNumber} onClick={() => setFocusIndex(i)}>
+              3Dで部位を見る（{recall.recallNumber}）
+            </button>
+          ))}
           <button type="button" onClick={() => setFocusIndex(null)}>
             全体表示
           </button>

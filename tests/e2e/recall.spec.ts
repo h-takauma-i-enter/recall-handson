@@ -80,6 +80,14 @@ test("11. 「全体表示」を押すと、注目部位の表示が消える", a
   await expect(focus).toHaveCount(0);
 });
 
+test("「全体表示」のあと「3Dで部位を見る」を押すと、注目部位の表示が戻る", async ({ page }) => {
+  await query(page, "MXPL10-9900001");
+  await page.getByRole("button", { name: "全体表示" }).click();
+  await expect(result(page).getByText(/^注目部位：/)).toHaveCount(0);
+  await page.getByRole("button", { name: /^3Dで部位を見る/ }).click();
+  await expect(result(page).getByText("注目部位：乗車装置（シートベルト）（未改修）", { exact: true })).toBeVisible();
+});
+
 test("12. 「該当車両なし」の場合、3D車両ビューが表示されない", async ({ page }) => {
   await query(page, "ZZZZ00-0000000");
   await expect(result(page).getByText("該当車両なし", { exact: true })).toBeVisible();
