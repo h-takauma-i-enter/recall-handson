@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リコール対象車両照会アプリ（モック）</title>
+<style>
+  :root {
+    --text: #1f2328;
+    --muted: #59636e;
+    --line: #d1d9e0;
+    --bg: #ffffff;
+    --panel: #f6f8fa;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --ok: #067647;
+    --ok-bg: #ecfdf3;
+    --info: #175cd3;
+    --info-bg: #eff8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  form { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  select, input { width: 100%; max-width: 360px; padding: 8px 10px; font-size: 1rem; border: 1px solid #8c959f; border-radius: 6px; background: #fff; }
+  .hint { color: var(--muted); font-size: 0.875rem; margin: 4px 0 0; }
+  button { font-size: 1rem; padding: 8px 16px; border-radius: 6px; border: 1px solid #8c959f; background: #fff; cursor: pointer; }
+  button.primary { justify-self: start; background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; }
+  .mock-note { margin: 32px 0 8px; padding: 8px 12px; border-left: 4px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+  .example { margin-top: 24px; }
+  .example > h2 { font-size: 0.875rem; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .result { border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .verdict { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; font-weight: 700; margin: 0 0 12px; padding: 8px 12px; border-radius: 6px; }
+  .verdict.danger { color: var(--danger); background: var(--danger-bg); }
+  .verdict.ok { color: var(--ok); background: var(--ok-bg); }
+  .verdict.info { color: var(--info); background: var(--info-bg); }
+  .verdict.none { color: var(--text); background: var(--panel); }
+  h3 { font-size: 1rem; margin: 16px 0 8px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .recall { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .status { font-weight: 700; }
+  .status.danger { color: var(--danger); }
+  .status.ok { color: var(--ok); }
+  .viewer { margin-top: 16px; }
+  .canvas { height: 220px; border: 1px dashed #8c959f; border-radius: 6px; background: var(--panel); display: grid; place-items: center; color: var(--muted); font-size: 0.875rem; }
+  .viewer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+  .focus { font-weight: 700; margin: 0; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+  footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 1. アプリケーション名 -->
+  <h1>リコール対象車両照会アプリ</h1>
+
+  <!-- 2. アプリケーションの簡単な説明 -->
+  <p class="lead">車台番号を入力すると、その車両に関係するリコール情報と改修状況を確認できます。車種とサンプル車両を選ぶと、車台番号が自動で入力されます。</p>
+
+  <form>
+    <!-- 3. 車種選択欄 -->
+    <div>
+      <label for="vehicle-name">車種</label>
+      <select id="vehicle-name">
+        <option value="">選択してください</option>
+        <option selected>シエンタ</option>
+        <option>クラウン</option>
+        <option>RAV4</option>
+      </select>
+    </div>
+
+    <!-- 4. サンプル車両選択欄 -->
+    <div>
+      <label for="sample">サンプル車両</label>
+      <select id="sample">
+        <option value="">選択してください</option>
+        <option selected>シエンタ サンプル車両001</option>
+        <option>シエンタ サンプル車両002</option>
+        <option>シエンタ サンプル車両003</option>
+      </select>
+    </div>
+
+    <!-- 5. 車台番号入力欄 -->
+    <div>
+      <label for="chassis-number">車台番号</label>
+      <input id="chassis-number" type="text" value="MXPL10-9900001" autocomplete="off">
+      <p class="hint">例：MXPL10-9900001（半角英数字とハイフン）</p>
+    </div>
+
+    <!-- 6. 「リコール情報を確認」ボタン -->
+    <button type="button" class="primary">リコール情報を確認</button>
+  </form>
+
+  <!-- 7. 入力エラーまたは照会結果 / 8. 3D車両ビュー -->
+  <p class="mock-note">モック：以下はPRD 5.5の4つの判定の表示例です。実際の画面では、照会結果はこのうち1つだけ表示されます。</p>
+
+  <!-- 判定1 -->
+  <section class="example" aria-labelledby="ex1">
+    <h2 id="ex1">表示例1（シエンタ サンプル車両001）</h2>
+    <div class="result">
+      <p class="verdict danger">リコール対象・未改修あり</p>
+      <h3>車両情報</h3>
+      <dl>
+        <dt>メーカー</dt><dd>トヨタ</dd>
+        <dt>車種</dt><dd>シエンタ</dd>
+        <dt>型式</dt><dd>6AA-MXPL10G</dd>
+        <dt>車台番号</dt><dd>MXPL10-9900001</dd>
+      </dl>
+      <h3>リコール情報（1件）</h3>
+      <div class="recall">
+        <dl>
+          <dt>リコール届出番号</dt><dd>5832</dd>
+          <dt>届出日</dt><dd>2026年6月18日</dd>
+          <dt>不具合部位</dt><dd>乗車装置（シートベルト）</dd>
+          <dt>不具合の概要</dt><dd>二列目座席のシートベルト装着状態が正しく警報されないおそれ</dd>
+          <dt>改善措置</dt><dd>シートベルトバックルおよび関連部品を点検し、必要に応じて対策品へ交換する</dd>
+          <dt>改修状況</dt><dd class="status danger">未改修</dd>
+        </dl>
+      </div>
+      <div class="viewer">
+        <h3>3D車両ビュー</h3>
+        <div class="canvas">3D表示エリア（モックのため描画なし）</div>
+        <div class="viewer-bar">
+          <p class="focus">注目部位：乗車装置（シートベルト）（未改修）</p>
+          <button type="button">全体表示</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 判定2 -->
+  <section class="example" aria-labelledby="ex2">
+    <h2 id="ex2">表示例2（シエンタ サンプル車両002）</h2>
+    <div class="result">
+      <p class="verdict ok">リコール対象・すべて改修済み</p>
+      <h3>車両情報</h3>
+      <dl>
+        <dt>メーカー</dt><dd>トヨタ</dd>
+        <dt>車種</dt><dd>シエンタ</dd>
+        <dt>型式</dt><dd>6AA-MXPL10G</dd>
+        <dt>車台番号</dt><dd>MXPL10-9900002</dd>
+      </dl>
+      <h3>リコール情報（1件）</h3>
+      <div class="recall">
+        <dl>
+          <dt>リコール届出番号</dt><dd>5832</dd>
+          <dt>届出日</dt><dd>2026年6月18日</dd>
+          <dt>不具合部位</dt><dd>乗車装置（シートベルト）</dd>
+          <dt>不具合の概要</dt><dd>二列目座席のシートベルト装着状態が正しく警報されないおそれ</dd>
+          <dt>改善措置</dt><dd>シートベルトバックルおよび関連部品を点検し、必要に応じて対策品へ交換する</dd>
+          <dt>改修状況</dt><dd class="status ok">改修済み</dd>
+        </dl>
+      </div>
+      <div class="viewer">
+        <h3>3D車両ビュー</h3>
+        <div class="canvas">3D表示エリア（モックのため描画なし）</div>
+        <div class="viewer-bar">
+          <p class="focus">注目部位：乗車装置（シートベルト）（改修済み）</p>
+          <button type="button">全体表示</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 判定3 -->
+  <section class="example" aria-labelledby="ex3">
+    <h2 id="ex3">表示例3（シエンタ サンプル車両003）</h2>
+    <div class="result">
+      <p class="verdict info">登録車両・対象リコールなし</p>
+      <h3>車両情報</h3>
+      <dl>
+        <dt>メーカー</dt><dd>トヨタ</dd>
+        <dt>車種</dt><dd>シエンタ</dd>
+        <dt>型式</dt><dd>5BA-MXPC10G</dd>
+        <dt>車台番号</dt><dd>MXPC10-9900005</dd>
+      </dl>
+      <div class="viewer">
+        <h3>3D車両ビュー</h3>
+        <div class="canvas">3D表示エリア（モックのため描画なし）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 判定4 -->
+  <section class="example" aria-labelledby="ex4">
+    <h2 id="ex4">表示例4（未登録の車台番号 ZZZZ00-0000000）</h2>
+    <div class="result">
+      <p class="verdict none">該当車両なし</p>
+      <p>車台番号に誤りがないかご確認ください。サンプル車両から選択することもできます。</p>
+    </div>
+  </section>
+
+  <!-- 9. 注意書きと3Dモデルのクレジット -->
+  <footer>
+    <p>本アプリおよび表示データはハンズオン用です。実在するリコール情報を参考にしていますが、車台番号と改修状況はすべて架空です。実際の車両情報の確認には使用できません。</p>
+    <p>3Dモデル：Car Concept by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH (CC-BY 4.0)</p>
+  </footer>
+
+</main>
+</body>
+</html>
