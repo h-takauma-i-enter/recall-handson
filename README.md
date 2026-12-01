@@ -75,14 +75,15 @@ recall-handson/
 │   └── models/
 │       ├── car-concept.glb
 │       └── rav4.glb（任意・git管理外）
-├── src/またはアプリケーションファイル
+├── index.html
+├── src/
 ├── tests/
 │   └── e2e/
 ├── package.json
-└── playwright.config.*
+└── playwright.config.ts
 ```
 
-`public/models/car-concept.glb`は作成済みです。`docs/glossary.md`、`docs/adr/ADR-001.md`、アプリケーションファイル、`tests/`、`package.json`、`playwright.config.*`は未作成です。実際の構成はADRで決定した技術構成に応じて変わる場合があります。
+アプリケーションは`src/`、E2Eテストは`tests/e2e/`にあります。
 
 ### 3Dモデル
 
@@ -146,25 +147,27 @@ curl -L -o public/models/rav4.glb https://raw.githubusercontent.com/jnibarger01/
 
 ## 開発コマンド
 
-このセクションは、ADRと実装内容が確定した後にClaude Codeで更新します。
-
 ### 環境構築
 
 ```bash
-# 実装後に、実際に成功したコマンドを記載する
+npm install
 ```
 
 ### 開発サーバー起動
 
 ```bash
-# 実装後に、実際に成功したコマンドを記載する
+npm run dev
 ```
+
+起動後、ブラウザで `http://localhost:5173` を開きます。
 
 ### E2Eテスト
 
 ```bash
-# 実装後に、実際に成功したPlaywrightの実行コマンドを記載する
+npm run test:e2e
 ```
+
+開発サーバーが起動していなければ、テストの実行時に自動で起動します。
 
 > [!WARNING]
 > 実行していないコマンドや、採用していない技術構成を推測でREADMEへ記載しないでください。
