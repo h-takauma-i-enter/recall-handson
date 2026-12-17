@@ -11,6 +11,7 @@
       "sampleLabel": "シエンタ サンプル車両001",
       "manufacturer": "トヨタ",
       "vehicleName": "シエンタ",
+      "model": "hatchback-sports.glb",
       "modelCode": "6AA-MXPL10G",
       "chassisNumber": "MXPL10-9900001",
       "recalls": [
@@ -30,6 +31,7 @@
       "sampleLabel": "シエンタ サンプル車両002",
       "manufacturer": "トヨタ",
       "vehicleName": "シエンタ",
+      "model": "hatchback-sports.glb",
       "modelCode": "6AA-MXPL10G",
       "chassisNumber": "MXPL10-9900002",
       "recalls": [
@@ -49,6 +51,7 @@
       "sampleLabel": "クラウン サンプル車両001",
       "manufacturer": "トヨタ",
       "vehicleName": "クラウン",
+      "model": "sedan.glb",
       "modelCode": "6AA-AZSH32",
       "chassisNumber": "AZSH32-9900003",
       "recalls": [
@@ -68,6 +71,7 @@
       "sampleLabel": "RAV4 サンプル車両001",
       "manufacturer": "トヨタ",
       "vehicleName": "RAV4",
+      "model": "suv.glb",
       "modelCode": "6LA-AXAP64",
       "chassisNumber": "AXAP64-9900004",
       "recalls": [
@@ -87,6 +91,7 @@
       "sampleLabel": "シエンタ サンプル車両003",
       "manufacturer": "トヨタ",
       "vehicleName": "シエンタ",
+      "model": "hatchback-sports.glb",
       "modelCode": "5BA-MXPC10G",
       "chassisNumber": "MXPC10-9900005",
       "recalls": []
